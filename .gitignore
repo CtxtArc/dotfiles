@@ -1,0 +1,7 @@
+# Local, untracked font files for offline installs (see modules/fonts)
+modules/fonts/files/
+
+# Editor leftovers
+*~
+*.swp
+.*.un~

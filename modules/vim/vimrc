@@ -1,0 +1,49 @@
+" ~/.vimrc — managed by github.com/CtxtArc/dotfiles (modules/vim/vimrc)
+
+set nocompatible             " Disable compatibility with old-time vi
+syntax on
+filetype plugin indent on
+
+" Command line
+set wildmenu                 " Enhanced command-line completion
+set wildmode=list:longest    " Complete the longest common match, then list all matches
+set history=1000
+set cmdheight=2              " More space for displaying messages
+
+" Tabs and indentation
+set expandtab                " Use spaces instead of tabs
+set autoindent               " Copy indent from current line when starting a new line
+set tabstop=4                " Number of spaces that a <Tab> counts for
+set shiftwidth=4             " Number of spaces to use for each step of (auto)indent
+
+" Interface
+set title                    " Set the terminal's title
+set number                   " Show line numbers
+set showmode                 " Show the current mode in the command line
+set showmatch                " Highlight matching parentheses
+set scrolloff=5
+set visualbell t_vb=         " No bell, no blinking
+
+" Search
+set incsearch                " Show matches as you type
+set ignorecase               " Ignore case when searching...
+set smartcase                " ...unless the pattern has a capital letter
+
+" Persistent undo, kept in one place (otherwise .un~ files end up everywhere)
+if has('persistent_undo')
+    silent! call mkdir(expand('~/.vim/undo'), 'p')
+    set undodir=~/.vim/undo//
+    set undofile
+    set undolevels=1000
+endif
+
+" Colors
+set background=dark
+if has('termguicolors')
+    " needed for true colour inside tmux
+    let &t_8f = "\<Esc>[38;2;%lu;%lu;%lum"
+    let &t_8b = "\<Esc>[48;2;%lu;%lu;%lum"
+    set termguicolors
+endif
+silent! colorscheme catppuccin_mocha
+highlight LineNr term=bold cterm=NONE ctermfg=DarkGrey ctermbg=NONE gui=NONE guifg=DarkGrey guibg=NONE

@@ -1,0 +1,80 @@
+# ~/.bashrc — managed by github.com/CtxtArc/dotfiles (modules/bash/bashrc)
+# Machine-specific settings: ~/.bashrc.local (sourced at the end, not tracked).
+# shellcheck shell=bash disable=SC1090
+
+# If not running interactively, don't do anything
+case $- in
+    *i*) ;;
+      *) return ;;
+esac
+
+# ---------------------------------------------------------------- history --
+HISTCONTROL=ignoreboth      # no duplicates, no lines starting with a space
+HISTSIZE=10000
+HISTFILESIZE=20000
+shopt -s histappend         # append to the history file, don't overwrite it
+shopt -s checkwinsize       # update LINES/COLUMNS after each command
+
+# ----------------------------------------------------------------- prompt --
+# [HH:MM](user)[~/path]$
+PS1='[\[\e[38;5;160m\]\A\[\e[0m\]](\[\e[38;5;125m\]\u\[\e[0m\])[\[\e[38;5;240m\]\w\[\e[0m\]]\$ '
+
+# Set the terminal title to user@host: dir
+case $TERM in
+    xterm*|rxvt*|alacritty|*kitty*|foot*|tmux*|screen*)
+        PS1="\[\e]0;\u@\h: \w\a\]$PS1" ;;
+esac
+
+# ------------------------------------------------------------- completion --
+if ! shopt -oq posix; then
+    for f in /usr/share/bash-completion/bash_completion /etc/bash_completion \
+             /opt/homebrew/etc/profile.d/bash_completion.sh; do
+        [[ -r $f ]] && { . "$f"; break; }
+    done
+    unset f
+fi
+
+# ----------------------------------------------------------------- editor --
+if command -v nvim >/dev/null 2>&1; then
+    export EDITOR=nvim
+elif command -v vim >/dev/null 2>&1; then
+    export EDITOR=vim
+fi
+export VISUAL=${EDITOR:-vi}
+
+# ---------------------------------------------------------------- aliases --
+if command -v dircolors >/dev/null 2>&1; then
+    if [[ -r ~/.dircolors ]]; then eval "$(dircolors -b ~/.dircolors)"; else eval "$(dircolors -b)"; fi
+    alias ls='ls --color=auto'
+fi
+alias grep='grep --color=auto'
+alias ll='ls -l'
+alias la='ls -A'
+alias l='ls -CF'
+
+alias tmux-keys='tmux list-keys -T prefix'
+
+# Update the system, whatever the distro.
+update() {
+    if   command -v paru    >/dev/null 2>&1; then paru -Syu
+    elif command -v yay     >/dev/null 2>&1; then yay -Syu
+    elif command -v pacman  >/dev/null 2>&1; then sudo pacman -Syu
+    elif command -v apt-get >/dev/null 2>&1; then sudo apt-get update && sudo apt-get upgrade -y
+    elif command -v dnf     >/dev/null 2>&1; then sudo dnf upgrade -y
+    elif command -v zypper  >/dev/null 2>&1; then sudo zypper update -y
+    elif command -v brew    >/dev/null 2>&1; then brew update && brew upgrade
+    else echo "update: no known package manager" >&2; return 1
+    fi
+}
+
+# Print the 256-colour palette (handy to pick colour numbers for PS1/tmux).
+printcolors() {
+    local i
+    for i in {0..255}; do
+        printf '\e[48;5;%dm %3d \e[0m' "$i" "$i"
+        if (( i == 15 )) || (( i > 15 && (i - 15) % 6 == 0 )); then echo; fi
+    done
+}
+
+# ------------------------------------------------------------------ local --
+[[ -r ~/.bashrc.local ]] && . ~/.bashrc.local
